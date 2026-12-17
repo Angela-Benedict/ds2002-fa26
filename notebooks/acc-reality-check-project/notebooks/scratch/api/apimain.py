@@ -142,6 +142,31 @@ def get_team_players(team: str, limit: int = 50):
         LIMIT ?
     """, (team, limit))
 
+@app.get("/games/{game_id}")
+def get_game(game_id: int):
+    game = query("""
+        SELECT
+            g.game_id,
+            g.game_date,
+            home.espn_name AS home_team,
+            away.espn_name AS away_team,
+            g.home_score,
+            g.away_score,
+            g.neutral_site
+        FROM games g
+        LEFT JOIN teams home ON g.home_team_id = home.team_id
+        LEFT JOIN teams away ON g.away_team_id = away.team_id
+        WHERE g.game_id = ?
+    """, (game_id,))
+
+    if not game:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found"
+        )
+
+    return game[0]
+
 @app.get("/ratings")
 def get_ratings():
     return query("""

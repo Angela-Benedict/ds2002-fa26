@@ -167,6 +167,50 @@ def get_game(game_id: int):
 
     return game[0]
 
+@app.get("/efficiency")
+def get_efficiency():
+    return query("""
+        WITH latest AS (
+            SELECT team, adjoe, adjde, adjt
+            FROM ratings
+            WHERE snapshot_date = (
+                SELECT MAX(snapshot_date) FROM ratings
+            )
+        ),
+        per_game AS (
+            SELECT
+                tg.team_id,
+                tg.pts_for,
+                tg.pts_against,
+                (tg.possessions + opp.possessions) / 2.0 AS poss
+            FROM team_games tg
+            JOIN team_games opp
+                ON opp.game_id = tg.game_id
+                AND opp.team_id <> tg.team_id
+        )
+        SELECT
+            t.torvik_name AS team,
+            COUNT(*) AS games,
+            ROUND(AVG(pg.poss), 1) AS poss_per_game,
+            ROUND(
+                100.0 * SUM(pg.pts_for) / SUM(pg.poss), 1
+            ) AS raw_off_eff,
+            ROUND(
+                100.0 * SUM(pg.pts_against) / SUM(pg.poss), 1
+            ) AS raw_def_eff,
+            ROUND(l.adjoe, 1) AS adjoe,
+            ROUND(l.adjde, 1) AS adjde,
+            ROUND(l.adjt, 1) AS adjt
+        FROM per_game pg
+        JOIN teams t
+            ON t.team_id = pg.team_id
+        JOIN latest l
+            ON l.team = t.torvik_name
+        WHERE t.is_acc = 1
+        GROUP BY t.team_id
+        ORDER BY raw_off_eff DESC
+    """)
+
 @app.get("/ratings")
 def get_ratings():
     return query("""

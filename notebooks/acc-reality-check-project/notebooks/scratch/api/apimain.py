@@ -116,6 +116,32 @@ def get_players(limit: int = 50):
         LIMIT ?
     """, (limit,))
 
+@app.get("/players/{team}")
+def get_team_players(team: str, limit: int = 50):
+    if limit < 1 or limit > 200:
+        raise HTTPException(
+            status_code=400,
+            detail="Limit must be between 1 and 200"
+        )
+
+    return query("""
+        SELECT
+            player_name,
+            athlete_id,
+            team_id,
+            COUNT(*) AS games_played,
+            ROUND(AVG(pts), 2) AS avg_points,
+            ROUND(AVG(reb), 2) AS avg_rebounds,
+            ROUND(AVG(ast), 2) AS avg_assists,
+            ROUND(AVG(stl), 2) AS avg_steals,
+            ROUND(AVG(blk), 2) AS avg_blocks
+        FROM player_games
+        WHERE team_id = ?
+        GROUP BY athlete_id, player_name, team_id
+        ORDER BY avg_points DESC
+        LIMIT ?
+    """, (team, limit))
+
 @app.get("/ratings")
 def get_ratings():
     return query("""

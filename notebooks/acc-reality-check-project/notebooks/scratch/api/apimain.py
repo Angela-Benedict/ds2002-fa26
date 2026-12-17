@@ -26,7 +26,7 @@ def home():
 @app.get("/teams")
 def get_teams():
     return query("""
-        SELECT team_id, espn_name, torvik_name
+        SELECT team_id, espn_name, torvik_name, is_acc
         FROM teams
         WHERE is_acc = 1
         ORDER BY espn_name

@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 # Locate the database in the same folder as this Python file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +31,41 @@ def get_teams():
         WHERE is_acc = 1
         ORDER BY espn_name
     """)
+
+@app.get("/teams/{team}")
+def get_team(team: str):
+
+    team_info = query("""
+        SELECT team_id, espn_name, torvik_name, is_acc
+        FROM teams
+        WHERE is_acc = 1
+        AND (
+            LOWER(espn_name) = LOWER(?)
+            OR LOWER(torvik_name) = LOWER(?)
+        )
+        LIMIT 1
+    """, (team, team))
+
+    if not team_info:
+        raise HTTPException(status_code=404, detail="Team not found")
+
+    team_id = team_info[0]["team_id"]
+
+    recent_games = query("""
+        SELECT tg.game_id, tg.game_date, tg.site,
+               opp.espn_name AS opponent,
+               tg.pts_for, tg.pts_against, tg.margin
+        FROM team_games tg
+        LEFT JOIN teams opp ON tg.opponent_id = opp.team_id
+        WHERE tg.team_id = ?
+        ORDER BY tg.game_date DESC
+        LIMIT 5
+    """, (team_id,))
+
+    return {
+        "team": team_info[0],
+        "recent_games": recent_games
+    }
 
 @app.get("/ratings")
 def get_ratings():

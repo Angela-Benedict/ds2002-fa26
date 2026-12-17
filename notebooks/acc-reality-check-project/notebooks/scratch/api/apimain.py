@@ -23,6 +23,14 @@ def query(sql, params=()):
 def home():
     return {"message": "ACC Reality Check API is running"}
 
+@app.get("/teams")
+def get_teams():
+    return query("""
+        SELECT team_id, espn_name, torvik_name
+        FROM teams
+        WHERE is_acc = 1
+        ORDER BY espn_name
+    """)
 
 @app.get("/database-check")
 def database_check():

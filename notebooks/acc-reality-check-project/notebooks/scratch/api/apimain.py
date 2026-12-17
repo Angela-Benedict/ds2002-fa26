@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 from fastapi import FastAPI
@@ -23,3 +22,21 @@ def query(sql, params=()):
 @app.get("/")
 def home():
     return {"message": "ACC Reality Check API is running"}
+
+
+@app.get("/database-check")
+def database_check():
+    tables = query(
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+    )
+
+    database_structure = {}
+
+    for table in tables:
+        table_name = table["name"]
+        columns = query(f"PRAGMA table_info('{table_name}')")
+        database_structure[table_name] = [
+            column["name"] for column in columns
+        ]
+
+    return database_structure

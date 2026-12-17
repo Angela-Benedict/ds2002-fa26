@@ -67,6 +67,30 @@ def get_team(team: str):
         "recent_games": recent_games
     }
 
+@app.get("/games")
+def get_games(limit: int = 20):
+    if limit < 1 or limit > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Limit must be between 1 and 100"
+        )
+
+    return query("""
+        SELECT
+            g.game_id,
+            g.game_date,
+            home.espn_name AS home_team,
+            away.espn_name AS away_team,
+            g.home_score,
+            g.away_score,
+            g.neutral_site
+        FROM games g
+        LEFT JOIN teams home ON g.home_team_id = home.team_id
+        LEFT JOIN teams away ON g.away_team_id = away.team_id
+        ORDER BY g.game_date DESC
+        LIMIT ?
+    """, (limit,))
+
 @app.get("/ratings")
 def get_ratings():
     return query("""

@@ -32,6 +32,19 @@ def get_teams():
         ORDER BY espn_name
     """)
 
+@app.get("/ratings")
+def get_ratings():
+    return query("""
+        SELECT team, snapshot_date, conf, record,
+               adjoe, adjde, barthag, adjt, sos
+        FROM ratings
+        WHERE snapshot_date = (
+            SELECT MAX(snapshot_date)
+            FROM ratings
+        )
+        ORDER BY barthag DESC
+    """)
+
 @app.get("/database-check")
 def database_check():
     tables = query(

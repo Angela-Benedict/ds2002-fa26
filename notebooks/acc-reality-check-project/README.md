@@ -14,7 +14,8 @@ DS2002 · Fall 2026 capstone. We built a pipeline that pulls ACC men's basketbal
 | Source | URL | Pulled |
 |---|---|---|
 | Torvik team ratings | https://barttorvik.com/2027_team_results.csv | Dec 2, Dec 12 and Dec 16, 2026 (saved by hand in `raw/`) |
-| ESPN scoreboard and game summaries | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD and .../summary?event=GAME_ID | Dec 17, 2026 (games from Nov 1 to Dec 16, 2026) |
+| ESPN scoreboard (one request per date) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=20261212 | Dec 17, 2026 (games from Nov 1 to Dec 16, 2026) |
+| ESPN game summaries (one request per game) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909570 | Dec 17, 2026 |
 
 The Torvik CSV is downloaded by hand and saved in `raw/` as `2027_team_results_YYYY-MM-DD.csv`. The saved ESPN responses are in `espn_cache.zip`.
 

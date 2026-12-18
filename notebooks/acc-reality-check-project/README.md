@@ -65,5 +65,5 @@ The answers to the five reflection questions are in section 7 of the final noteb
 
 ## Presentation
 
-- Video: Click the slides link and hit the next arrow for each slide to hear our narration
+- Video: https://drive.google.com/file/d/1bV3tzadAe0KjI-L1P2QZDqTzlWYwyCB0/view?usp=sharing
 - Slides: https://canva.link/690wqolnqwzkrm6

@@ -57,7 +57,7 @@ Live address: https://nicoroppatte.pythonanywhere.com (interactive docs at `/doc
 | `/ratings` | the newest Torvik snapshot |
 | `/database-check` | the tables and columns in `acc.db` |
 
-The API code and its `requirements.txt` are in `notebooks/scratch/api/`.
+The API code (`main.py`), its `requirements.txt` and a copy of `acc.db` are in `api/`.
 
 ## Reflection
 
